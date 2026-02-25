@@ -26,9 +26,9 @@ def safe_eval_one(params):
 
 def task_eval(configs):
     assert (
-        configs.task.simulation_metrics is not None
-        or configs.task.analytic_fc_metrics is not None
-        or configs.task.pene_contact_metrics is not None
+            configs.task.simulation_metrics is not None
+            or configs.task.analytic_fc_metrics is not None
+            or configs.task.pene_contact_metrics is not None
     ), "You should at least evaluate one kind of metrics"
     input_path_lst = glob(os.path.join(configs.grasp_dir, "**/*.npy"), recursive=True)
     init_num = len(input_path_lst)

@@ -1,9 +1,9 @@
 skip: True
-n_worker: 48    
+n_worker: 48
 setting: fc # or tabletop
 
 exp_name: debug
-save_root: output
+save_root: /media/ducthan/376b23a1-5a02-4960-b3ca-24b2fcef8f891/MUJOCO/MJ_GRASP/Dexonomy_GRASP_output
 save_dir: ${save_root}/${exp_name}_${hand_name}
 grasp_dir: ${save_dir}/graspdata
 eval_dir: ${save_dir}/evaluation
@@ -17,8 +17,8 @@ log_dir: ${save_dir}/log/${task_name}/${now:%Y_%m_%d_%H_%M_%S}
 
 defaults:
   - _self_
-  - task: stat
-  - hand: shadow
+  - task: vobj #allegro_format #shadow_format
+  - hand: allegro # allegro shadow
 
 task_name: ${hydra:runtime.choices.task}
 hand_name: ${hydra:runtime.choices.hand}

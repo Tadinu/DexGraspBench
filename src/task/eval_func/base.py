@@ -15,6 +15,8 @@ from util.hand_util import MjHO
 from util.file_util import load_json
 from .fc_metric import *
 
+DexGraspBench_dir = "/media/ducthan/376b23a1-5a02-4960-b3ca-24b2fcef8f891/MUJOCO/MJ_GRASP/DexGraspBench/"
+
 
 class BaseEval:
     def __init__(self, input_npy_path, configs):
@@ -28,7 +30,7 @@ class BaseEval:
         )
         obj_coef = obj_info["mass"] / (obj_info["density"] * (obj_info["scale"] ** 3))
         new_obj_density = configs.task.obj_mass / (
-            obj_coef * (self.grasp_data["obj_scale"] ** 3)
+                obj_coef * (self.grasp_data["obj_scale"] ** 3)
         )
 
         # Build mj_spec
@@ -37,7 +39,7 @@ class BaseEval:
             obj_scale=self.grasp_data["obj_scale"],
             has_floor_z0=configs.setting == "tabletop",
             obj_density=new_obj_density,
-            hand_xml_path=configs.hand.xml_path,
+            hand_xml_path=f"{DexGraspBench_dir}/{configs.hand.xml_path}",
             hand_mocap=configs.hand.mocap,
             exclude_table_contact=configs.hand.exclude_table_contact,
             friction_coef=configs.task.miu_coef,
@@ -78,8 +80,8 @@ class BaseEval:
                     break
             # Update the name set of hand bodies in contact with the object
             if (
-                np.abs(c["contact_dist"]) < eval_config.contact_threshold
-                and hand_body_name in self.configs.hand.valid_body_name
+                    np.abs(c["contact_dist"]) < eval_config.contact_threshold
+                    and hand_body_name in self.configs.hand.valid_body_name
             ):
                 contact_link_set.add(hand_body_name)
         contact_dist_lst = list(contact_dist_dict.values())
@@ -135,7 +137,7 @@ class BaseEval:
         latter_obj_qpos = self.mj_ho.get_obj_pose()
         delta_pos, delta_angle = np_get_delta_qpos(pre_obj_qpos, latter_obj_qpos)
         succ_flag = (delta_pos < eval_config.trans_thre) & (
-            delta_angle < eval_config.angle_thre
+                delta_angle < eval_config.angle_thre
         )
 
         if self.configs.task.debug_viewer or self.configs.task.debug_render:
@@ -165,12 +167,12 @@ class BaseEval:
             hand_body_name = c["body1_name"]
             # Check whether the hand contact body name is needed
             if (
-                (hand_body_name not in self.configs.hand.valid_body_name)
-                or (
+                    (hand_body_name not in self.configs.hand.valid_body_name)
+                    or (
                     eval_config.contact_tip_only
                     and hand_body_name not in self.configs.hand.tip_body_name
-                )
-                or (np.abs(c["contact_dist"]) > eval_config.contact_threshold)
+            )
+                    or (np.abs(c["contact_dist"]) > eval_config.contact_threshold)
             ):
                 continue
 

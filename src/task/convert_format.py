@@ -9,6 +9,8 @@ import torch
 
 from util.rot_util import torch_quaternion_to_matrix, torch_matrix_to_quaternion
 
+DexGraspBench_dir = "/media/ducthan/376b23a1-5a02-4960-b3ca-24b2fcef8f891/MUJOCO/MJ_GRASP/DexGraspBench"
+
 
 def load_scene_cfg(scene_path):
     scene_cfg = np.load(scene_path, allow_pickle=True).item()
@@ -118,10 +120,10 @@ def Learning(params):
     return
 
 
-def Batched(params):
+def BatchedShadow(params):
     data_file, configs = params[0], params[1]
     raw_data = np.load(data_file, allow_pickle=True).item()
-    scene_cfg = load_scene_cfg(raw_data["scene_path"])
+    scene_cfg = load_scene_cfg(f'{DexGraspBench_dir}/{raw_data["scene_path"]}')
     target_obj = scene_cfg["task"]["obj_name"]
     new_data = {}
     new_data["obj_path"] = os.path.dirname(
@@ -141,7 +143,30 @@ def Batched(params):
     return
 
 
-def task_format(configs):
+def BatchedAllegroTip(params):
+    data_file, configs = params[0], params[1]
+    raw_data = np.load(data_file, allow_pickle=True).item()
+    scene_cfg = raw_data["scene_cfg"]
+    target_obj = scene_cfg["interest_obj_name"]
+    target_obj_cfg = scene_cfg["scene"][target_obj]
+    new_data = {}
+    new_data["obj_path"] = os.path.dirname(
+        os.path.dirname(target_obj_cfg["file_path"])
+    )
+    new_data["obj_pose"] = target_obj_cfg["pose"]
+    obj_scale_in_scene = target_obj_cfg["scale"][0]
+    save_path = data_file.replace(configs.task.data_path, configs.grasp_dir)
+    save_path = os.path.join(save_path.split(".npy")[0], f"0.npy")
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
+    new_data["obj_scale"] = obj_scale_in_scene
+    new_data["grasp_qpos"] = raw_data["grasp_qpos"]
+    new_data["pregrasp_qpos"] = raw_data["pregrasp_qpos"]
+    new_data["squeeze_qpos"] = raw_data["squeeze_qpos"]
+    np.save(save_path, new_data)
+    return
+
+
+def task_shadow_format(configs):
     if configs.task.data_name == "BODex":
         if configs.hand.mocap:
             raw_data_struct = ["**", "*_grasp.npy"]
@@ -173,3 +198,7 @@ def task_format(configs):
     logging.info(f"Get {len(grasp_lst)} grasp data in {configs.save_dir}")
     logging.info(f"Finish format conversion")
     return
+
+
+def task_allegro_format(configs):
+    task_shadow_format(configs)
